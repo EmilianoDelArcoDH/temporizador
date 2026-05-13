@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cronómetro Divertido</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #8ec5fc, #e0c3fc);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #2b2b2b;
+        }
+
+        .contenedor {
+            background: white;
+            width: 90%;
+            max-width: 420px;
+            padding: 30px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+            border: 6px solid #ffd166;
+            margin: auto
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #5a4fcf;
+        }
+
+        .subtitulo {
+            font-size: 16px;
+            margin-bottom: 25px;
+            color: #555;
+        }
+
+        .pantalla {
+            background: #f7f7ff;
+            border: 4px dashed #5a4fcf;
+            border-radius: 25px;
+            padding: 25px 10px;
+            margin-bottom: 25px;
+            font-size: 48px;
+            font-weight: bold;
+            color: #222;
+            letter-spacing: 2px;
+        }
+
+        .botones {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            padding: 14px 22px;
+            border-radius: 18px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.08);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        #iniciar {
+            background: #06d6a0;
+        }
+
+        #pausar {
+            background: #ff9f1c;
+        }
+
+        #reiniciar {
+            background: #ef476f;
+        }
+
+        .mensaje {
+            margin-top: 20px;
+            font-size: 15px;
+            color: #555;
+        }
+
+        .estrella {
+            font-size: 45px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="contenedor">
+        <div class="estrella">⭐</div>
+        <h1>Cuenta regresiva</h1>
+        <p class="subtitulo">Presioná iniciar y medí tu tiempo</p>
+
+        <div class="pantalla" id="pantalla">00:00:00</div>
+
+        <div class="botones">
+            <button id="iniciar">Iniciar</button>
+            <button id="pausar">Pausar</button>
+            <button id="reiniciar">Reiniciar</button>
+        </div>
+    </div>
+
+    <script>
+        let segundos = 0;
+        let minutos = 15;
+        let horas = 0;
+        let intervalo = null;
+
+        const pantalla = document.getElementById("pantalla");
+        const botonIniciar = document.getElementById("iniciar");
+        const botonPausar = document.getElementById("pausar");
+        const botonReiniciar = document.getElementById("reiniciar");
+
+        function actualizarPantalla() {
+            let h = horas < 10 ? "0" + horas : horas;
+            let m = minutos < 10 ? "0" + minutos : minutos;
+            let s = segundos < 10 ? "0" + segundos : segundos;
+
+            pantalla.textContent = h + ":" + m + ":" + s;
+        }
+
+        function iniciarTemporizador() {
+            if (intervalo === null) {
+                intervalo = setInterval(function () {
+                    if (horas === 0 && minutos === 0 && segundos === 0) {
+                        clearInterval(intervalo);
+                        intervalo = null;
+                        pantalla.textContent = "¡Tiempo!";
+                        return;
+                    }
+
+                    if (segundos === 0) {
+                        if (minutos > 0) {
+                            minutos--;
+                            segundos = 59;
+                        } else if (horas > 0) {
+                            horas--;
+                            minutos = 59;
+                            segundos = 59;
+                        }
+                    } else {
+                        segundos--;
+                    }
+
+                    actualizarPantalla();
+                }, 1000);
+            }
+        }
+
+        function pausarTemporizador() {
+            clearInterval(intervalo);
+            intervalo = null;
+        }
+
+        function reiniciarTemporizador() {
+            clearInterval(intervalo);
+            intervalo = null;
+            segundos = 0;
+            minutos = 15;
+            horas = 0;
+            actualizarPantalla();
+        }
+
+        actualizarPantalla();
+
+        botonIniciar.addEventListener("click", iniciarTemporizador);
+        botonPausar.addEventListener("click", pausarTemporizador);
+        botonReiniciar.addEventListener("click", reiniciarTemporizador);
+    </script>
+</body>
+
+</html>
