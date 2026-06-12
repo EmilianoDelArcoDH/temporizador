@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cronómetro Divertido</title>
+    <title>Temporizador divertido</title>
 
     <style>
         body {
@@ -27,7 +27,7 @@
             text-align: center;
             box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
             border: 6px solid #ffd166;
-            margin: auto
+            margin: auto;
         }
 
         h1 {
@@ -105,10 +105,10 @@
 <body>
     <div class="contenedor">
         <div class="estrella">⭐</div>
-        <h1>Cuenta regresiva</h1>
-        <p class="subtitulo">Presioná iniciar y medí tu tiempo</p>
+        <h1 id="titulo">Cuenta regresiva</h1>
+        <p class="subtitulo" id="subtitulo">Presioná iniciar y medí tu tiempo</p>
 
-        <div class="pantalla" id="pantalla">00:00:00</div>
+        <div class="pantalla" id="pantalla">00:15:00</div>
 
         <div class="botones">
             <button id="iniciar">Iniciar</button>
@@ -118,20 +118,67 @@
     </div>
 
     <script>
+        const traducciones = {
+            es: {
+                tituloPagina: "Temporizador divertido",
+                titulo: "Cuenta regresiva",
+                subtitulo: "Presioná iniciar y medí tu tiempo",
+                iniciar: "Iniciar",
+                pausar: "Pausar",
+                reiniciar: "Reiniciar",
+                tiempoFinalizado: "¡Tiempo!"
+            },
+            en: {
+                tituloPagina: "Fun timer",
+                titulo: "Countdown",
+                subtitulo: "Press start and time yourself",
+                iniciar: "Start",
+                pausar: "Pause",
+                reiniciar: "Reset",
+                tiempoFinalizado: "Time's up!"
+            },
+            pt: {
+                tituloPagina: "Temporizador divertido",
+                titulo: "Contagem regressiva",
+                subtitulo: "Pressione iniciar e marque seu tempo",
+                iniciar: "Iniciar",
+                pausar: "Pausar",
+                reiniciar: "Reiniciar",
+                tiempoFinalizado: "Acabou o tempo!"
+            }
+        };
+
+        const parametros = new URLSearchParams(window.location.search);
+        const idiomaSolicitado = parametros.get("lang")?.toLowerCase();
+        const idioma = traducciones[idiomaSolicitado] ? idiomaSolicitado : "es";
+        const textos = traducciones[idioma];
+
         let segundos = 0;
         let minutos = 15;
         let horas = 0;
         let intervalo = null;
 
         const pantalla = document.getElementById("pantalla");
+        const titulo = document.getElementById("titulo");
+        const subtitulo = document.getElementById("subtitulo");
         const botonIniciar = document.getElementById("iniciar");
         const botonPausar = document.getElementById("pausar");
         const botonReiniciar = document.getElementById("reiniciar");
 
+        function aplicarIdioma() {
+            document.documentElement.lang = idioma;
+            document.title = textos.tituloPagina;
+            titulo.textContent = textos.titulo;
+            subtitulo.textContent = textos.subtitulo;
+            botonIniciar.textContent = textos.iniciar;
+            botonPausar.textContent = textos.pausar;
+            botonReiniciar.textContent = textos.reiniciar;
+        }
+
         function actualizarPantalla() {
-            let h = horas < 10 ? "0" + horas : horas;
-            let m = minutos < 10 ? "0" + minutos : minutos;
-            let s = segundos < 10 ? "0" + segundos : segundos;
+            const h = horas < 10 ? "0" + horas : horas;
+            const m = minutos < 10 ? "0" + minutos : minutos;
+            const s = segundos < 10 ? "0" + segundos : segundos;
 
             pantalla.textContent = h + ":" + m + ":" + s;
         }
@@ -142,7 +189,7 @@
                     if (horas === 0 && minutos === 0 && segundos === 0) {
                         clearInterval(intervalo);
                         intervalo = null;
-                        pantalla.textContent = "¡Tiempo!";
+                        pantalla.textContent = textos.tiempoFinalizado;
                         return;
                     }
 
@@ -178,6 +225,7 @@
             actualizarPantalla();
         }
 
+        aplicarIdioma();
         actualizarPantalla();
 
         botonIniciar.addEventListener("click", iniciarTemporizador);
